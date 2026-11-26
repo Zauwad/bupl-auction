@@ -45,7 +45,7 @@ export function BroadcastShowcaseCompleted({
   players,
   clubs,
 }: BroadcastShowcaseCompletedProps) {
-  const stats = computeAuctionStats(players, clubs, 8);
+  const stats = computeAuctionStats(players, clubs, 50);
   const segmentTopBuys = topBuyPerSegment(players, clubs, SEGMENT_COUNT);
 
   const [activeTabIdx, setActiveTabIdx] = useState<number>(0);
@@ -62,19 +62,46 @@ export function BroadcastShowcaseCompleted({
     return map;
   }, [clubs]);
 
-  // Players to display in the 10-card grid depending on active tab
+  // Top signings: all players with highest prices, including all tied at the cutoff price (all 2,500+ players)
+  const topSignings = useMemo(() => {
+    const sorted = players
+      .filter((p) => p.status === "sold" && p.finalPrice !== null)
+      .sort((a, b) => {
+        const priceDiff = (b.finalPrice ?? 0) - (a.finalPrice ?? 0);
+        if (priceDiff !== 0) return priceDiff;
+        const multA = a.basePrice > 0 ? (a.finalPrice ?? 0) / a.basePrice : 0;
+        const multB = b.basePrice > 0 ? (b.finalPrice ?? 0) / b.basePrice : 0;
+        if (multB !== multA) return multB - multA;
+        return a.name.localeCompare(b.name);
+      });
+
+    if (sorted.length <= 10) return sorted;
+    // Determine cutoff price at rank 10 (which is ৳2,500 in BUPL)
+    const cutoffPrice = Math.min(sorted[9].finalPrice ?? 0, 2500);
+    return sorted.filter((p) => (p.finalPrice ?? 0) >= cutoffPrice);
+  }, [players]);
+
+  // Players to display in the grid depending on active tab
   const displayPlayers = useMemo(() => {
     if (activeTab.id === "top") {
-      return stats.mostExpensive.slice(0, 10).map((m) => m.player);
+      return topSignings;
     }
     if ("segment" in activeTab && activeTab.segment) {
+      // Filter by segment and sort by most costly players descending!
       return players
         .filter((p) => p.segment === activeTab.segment && p.status === "sold")
-        .slice(0, 10);
+        .sort((a, b) => {
+          const priceDiff = (b.finalPrice ?? 0) - (a.finalPrice ?? 0);
+          if (priceDiff !== 0) return priceDiff;
+          const multA = a.basePrice > 0 ? (a.finalPrice ?? 0) / a.basePrice : 0;
+          const multB = b.basePrice > 0 ? (b.finalPrice ?? 0) / b.basePrice : 0;
+          if (multB !== multA) return multB - multA;
+          return a.name.localeCompare(b.name);
+        });
     }
     // Tournament stats view
-    return stats.mostExpensive.slice(0, 10).map((m) => m.player);
-  }, [activeTab, players, stats.mostExpensive]);
+    return topSignings;
+  }, [activeTab, players, topSignings]);
 
   // Featured player in Left Spotlight Stage
   const featuredPlayer = useMemo(() => {
@@ -311,6 +338,8 @@ export function BroadcastShowcaseCompleted({
               <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[11px] sm:text-xs font-bold text-zinc-300">
                 {activeTab.id === "stats"
                   ? "50 / 50 Signed"
+                  : activeTab.id === "top"
+                  ? `${displayPlayers.length} Top Signings`
                   : `${displayPlayers.length} / 10 Signed`}
               </span>
             </div>
@@ -420,8 +449,8 @@ export function BroadcastShowcaseCompleted({
               </div>
             </div>
           ) : (
-            /* The 10 Player Cards Grid — Images are the MAIN DIV of each card */
-            <div className="grid flex-1 gap-2.5 sm:gap-3 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-3 xl:grid-cols-5 xl:grid-rows-2 auto-rows-[160px] sm:auto-rows-[185px] xl:auto-rows-auto xl:min-h-0">
+            /* The Player Cards Grid — Images are the MAIN DIV of each card */
+            <div className="grid flex-1 gap-2.5 sm:gap-3 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-3 xl:grid-cols-5 auto-rows-[160px] sm:auto-rows-[185px] xl:auto-rows-[190px] xl:min-h-0 overflow-y-auto scrollbar-dark p-1">
               {displayPlayers.map((player, index) => {
                 const club = clubById.get(player.purchasedByClubId ?? "");
                 const isSelected = featuredPlayer?.id === player.id;
@@ -518,14 +547,37 @@ export function BroadcastShowcaseCompleted({
           </div>
         </div>
 
-        <Link
-          href="/"
-          className="ml-3 sm:ml-4 shrink-0 inline-flex items-center gap-1 font-bold text-amber-400 hover:underline"
-        >
-          <span className="hidden xs:inline">Exit to</span>
-          <span>Recap</span>
-          <ArrowRight className="size-3.5" />
-        </Link>
+        <div className="ml-3 sm:ml-4 shrink-0 flex items-center gap-2 sm:gap-3 text-xs">
+          <span className="hidden sm:inline-flex items-center text-[11px] text-zinc-500">
+            Developed by{" "}
+            <a
+              href="https://adib-1lm.itch.io"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ml-1 text-zinc-400 hover:text-amber-400 underline underline-offset-2 transition-colors"
+            >
+              Adib
+            </a>
+            <span className="mx-0.5">&</span>
+            <a
+              href="https://ridwanul.dev"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-zinc-400 hover:text-amber-400 underline underline-offset-2 transition-colors"
+            >
+              Ridwanul
+            </a>
+          </span>
+          <span className="hidden sm:inline-block h-3 w-px bg-white/10" />
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1 font-bold text-amber-400 hover:underline"
+          >
+            <span className="hidden xs:inline">Exit to</span>
+            <span>Recap</span>
+            <ArrowRight className="size-3.5" />
+          </Link>
+        </div>
       </footer>
     </div>
   );

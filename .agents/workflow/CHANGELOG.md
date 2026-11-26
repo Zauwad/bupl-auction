@@ -2,6 +2,77 @@
 
 ## [Unreleased]
 
+### [Added] — 2026-11-27
+
+**Time:** 2026-11-27 01:38 (UTC+6)
+**Author:** Antigravity agent
+**Issue:** Add Vercel Web Analytics and Creator Attribution Footer Links
+**Status:** Committed
+
+**What happened (Problem & Friction):**
+- Website lacked privacy-friendly audience telemetry to measure visitor traffic, page views, and engagement without intrusive cookies.
+- The site footer and live stage broadcast had no attribution links recognizing the creators and developers behind the platform.
+
+**What changed (Exact Operational Solution):**
+- Integrated `@vercel/analytics` directly into the root HTML layout, activating real-time audience metrics and visitor counter on Vercel.
+- Added clean, theme-matched creator credits reading "Developed by Adib & Ridwanul" with new-tab external links to `https://adib-1lm.itch.io` and `https://ridwanul.dev` across the public site footer and `/live` broadcast screen.
+
+**UI & Screen Navigation:**
+- **Route:** `/` and `/live`
+- **Where to See It:**
+  1. Visit `http://localhost:3000/` (or any public page such as `/squads`, `/history`, `/stats`) and scroll to the bottom footer: observe "Developed by Adib & Ridwanul" centered under the tournament branding with gold hover highlights.
+  2. Click each name link: confirm they open `https://adib-1lm.itch.io` and `https://ridwanul.dev` in a secure external tab.
+  3. Visit `/live`: observe the subtle credit "Developed by Adib & Ridwanul" positioned cleanly on the right side of the bottom ticker next to "Exit to Recap" on tablets and desktop screens.
+
+**Technical Implementation (Tech Lead):**
+- Installed `@vercel/analytics` and added `<Analytics />` from `@vercel/analytics/next` inside `src/app/layout.tsx`.
+- Updated `src/components/layout/site-footer.tsx` with responsive layout, semantic contrast, and `target="_blank" rel="noopener noreferrer"` links.
+- Updated `src/components/broadcast/broadcast-showcase-completed.tsx` bottom ticker bar with `hidden sm:inline-flex` attribution text, preserving news ticker readability and small-screen responsiveness.
+- Resolved local SWC compiler binary corruption by cleanly refreshing `@next/swc-linux-x64-gnu`.
+
+**Files:**
+- `bupl-auction/package.json`
+- `bupl-auction/package-lock.json`
+- `bupl-auction/src/app/layout.tsx`
+- `bupl-auction/src/components/layout/site-footer.tsx`
+- `bupl-auction/src/components/broadcast/broadcast-showcase-completed.tsx`
+
+**Impact:** route / UI / config
+
+### [Changed] — 2026-11-20
+
+**Time:** 2026-11-20 10:57 (UTC+6)
+**Author:** Antigravity agent
+**Issue:** Sort segment showcase by costliest players & include all 2,500 priced signings in Top Signings
+**Status:** Shipped to Prod
+
+**Layman Summary (CEO / Non-Tech):**
+- Updated all individual segment showcases (Segments 1 through 5) on the live broadcast stage (`/live`) so that players are sorted strictly from highest purchase price to lowest, immediately spotlighting each round's most expensive signings at the top of the grid.
+- Expanded the Tournament Top Signings marquee view from a hard-capped 8-player list to include all 13 marquee signings across the tournament, ensuring all eight athletes bought at the ৳2,500 price point are honored in the top signings showcase.
+- Added smooth dark vertical scrolling to the right stage grid so audience members can seamlessly view every top signing while keeping the two-row stage grid clean and balanced.
+
+**UI & Screen Navigation:**
+- **Route:** `https://bupl-auction.vercel.app/live`
+- **Where to See It:**
+  1. Open `https://bupl-auction.vercel.app/live`.
+  2. In the "Tournament Top Signings" tab: Notice the header displays "13 Top Signings" and cards #1 through #13 include every athlete signed at ৳2,500 (such as Nafij Ahmed, Shishir Majumdar, MD Jubaid Hasan, Shaikhul Islam Sinat, Asoad Hossen Khan, Ahnaf Tajwar, Fardin Ahsan Orko, and Shah Md. Jariful Alam).
+  3. Click any segment tab (e.g. "Seg 1: Game Changer"): Observe that cards are ranked #1 through #10 starting with the six ৳2,500 signings at the top, followed by ৳1,400 and ৳500 signings.
+
+**Technical Implementation (Tech Lead):**
+- Updated `src/components/broadcast/broadcast-showcase-completed.tsx`:
+  - Increased `computeAuctionStats` limit parameter from 8 to 50 so all sold records are accessible without premature truncation.
+  - Calculated `topSignings` dynamically to include all athletes with `finalPrice >= cutoffPrice` (including all players tied at ৳2,500).
+  - Sorted segment showcase players with `.sort((a, b) => (b.finalPrice ?? 0) - (a.finalPrice ?? 0))`.
+  - Added `overflow-y-auto scrollbar-dark` with `xl:auto-rows-[190px]` to the right card grid.
+- Deployed to Vercel production and verified with Chrome CDP screenshots (`docs/screenshots/top-signings-all2500.png` and `docs/screenshots/seg1-costliest.png`).
+
+**Files:**
+- `bupl-auction/src/components/broadcast/broadcast-showcase-completed.tsx`
+- `bupl-auction/docs/screenshots/top-signings-all2500.png`
+- `bupl-auction/docs/screenshots/seg1-costliest.png`
+
+**Impact:** route / UI
+
 ### [Added] — 2026-11-20
 
 **Time:** 2026-11-20 10:40 (UTC+6)

@@ -77,7 +77,7 @@ export function MobileNav({ links }: MobileNavProps) {
               );
             })}
           </nav>
-          <div className="border-t border-white/10 p-5">
+          <div className="border-t border-white/10 p-5 space-y-4">
             <Link
               href="/admin"
               onClick={() => setOpen(false)}
@@ -85,6 +85,31 @@ export function MobileNav({ links }: MobileNavProps) {
             >
               Admin Console Sign In
             </Link>
+            <div className="flex flex-col items-center text-center">
+              <p className="text-[11px] text-zinc-500">
+                BUPL Cricket Auction · Official tournament auction
+              </p>
+              <p className="mt-1 text-xs text-zinc-400">
+                Developed by{" "}
+                <a
+                  href="https://adib-1lm.itch.io"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-zinc-300 underline underline-offset-4 decoration-white/20 transition-colors hover:text-amber-400 hover:decoration-amber-400/50"
+                >
+                  Adib
+                </a>
+                {" & "}
+                <a
+                  href="https://ridwanul.dev"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-zinc-300 underline underline-offset-4 decoration-white/20 transition-colors hover:text-amber-400 hover:decoration-amber-400/50"
+                >
+                  Ridwanul
+                </a>
+              </p>
+            </div>
           </div>
         </div>,
         document.body

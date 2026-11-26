@@ -4,6 +4,38 @@
 
 ### [Added] — 2026-11-27
 
+**Time:** 2026-11-27 02:44 (UTC+6)
+**Author:** Antigravity agent
+**Issue:** Add Creator Attribution and Tournament Branding to Mobile Navigation Menu Footer
+**Status:** Committed
+
+**What happened (Problem & Friction):**
+- Mobile spectators rarely scroll to the bottom of long pages to view the site footer, causing creator credits to be overlooked on phone viewports.
+- The mobile navigation drawer had excessive blank space beneath the admin console button.
+
+**What changed (Exact Operational Solution):**
+- Added tournament branding and "Developed by Adib & Ridwanul" portfolio links to the bottom of the mobile navigation menu drawer.
+- Configured links to open each creator's portfolio in a new tab while preserving the user's open drawer state upon return.
+
+**UI & Screen Navigation:**
+- **Route:** All mobile pages (header burger menu)
+- **Where to See It:**
+  1. On any mobile screen or device viewport, tap the top-right hamburger menu button (`☰`).
+  2. Look at the bottom of the open navigation drawer beneath "Admin Console Sign In".
+  3. Notice "BUPL Cricket Auction · Official tournament auction" and "Developed by Adib & Ridwanul" with gold hover accents.
+  4. Tap either name to verify it opens their portfolio in a new tab.
+
+**Technical Implementation (Tech Lead):**
+- Updated `src/components/layout/mobile-nav.tsx` drawer portal container with `space-y-4` and centered brand credits.
+- Maintained accessibility labels and `target="_blank" rel="noopener noreferrer"` external link security.
+
+**Files:**
+- `bupl-auction/src/components/layout/mobile-nav.tsx`
+
+**Impact:** route / UI
+
+### [Added] — 2026-11-27
+
 **Time:** 2026-11-27 01:38 (UTC+6)
 **Author:** Antigravity agent
 **Issue:** Add Vercel Web Analytics and Creator Attribution Footer Links

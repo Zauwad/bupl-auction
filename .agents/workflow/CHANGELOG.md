@@ -7,7 +7,7 @@
 **Time:** 2026-11-27 02:44 (UTC+6)
 **Author:** Antigravity agent
 **Issue:** Add Creator Attribution and Tournament Branding to Mobile Navigation Menu Footer
-**Status:** Committed
+**Status:** Shipped to Prod
 
 **What happened (Problem & Friction):**
 - Mobile spectators rarely scroll to the bottom of long pages to view the site footer, causing creator credits to be overlooked on phone viewports.
